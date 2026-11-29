@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>little game</title>
+        <meta name="viewpro">
+        <style>
+            #canvas {
+                border: 2px black solid;
+            }
+
+            body {
+                margin: 0;
+                padding: 0;
+                height: 100svh;
+
+                display: flex;
+                justify-content: center;
+                align-items: center;
+
+                overflow: hidden;
+            }
+        </style>
+    </head>
+    <body>
+        <canvas id="canvas" width="500px" height="500px"></canvas>
+        <script>
+            const canvas = document.getElementById("canvas");
+            const ctx = canvas.getContext("2d");
+            
+            function resize() {
+                canvas.width = window.innerWidth*0.95;
+                canvas.height = window.innerHeight*0.95;
+            }
+
+            window.addEventListener("resize",resize)
+            resize();
+
+            const mouse = {x:0,y:0,down:false};
+            const arrow = {x:0,y:0,maxLength:100,};//arrow setting
+            
+            window.addEventListener("pointermove",(e) => {
+                const canvasRect = canvas.getBoundingClientRect();
+
+                mouse.x = e.clientX - canvasRect.left;
+                mouse.y = e.clientY - canvasRect.top;
+            });//arrow setting
+
+            canvas.addEventListener("pointerdown",(e) => {
+                mouse.down = true;
+                arrow.x = e.offsetX;
+                arrow.y = e.offsetY;
+            })//arrow setting
+            
+            //ball setting
+            const radius = 5;
+            const velocity = 10;
+
+            //arrow setting
+            let dx;
+            let dy;
+            let distance;
+            const pl = 2;
+            let length;
+            let angle;
+            let tx;
+            let ty;
+            let nangle;
+            let tlength;
+
+            const items = [];
+
+            function updateBalls() {
+                for (let i=items.length-1;i>=0;i--) {
+                    
+                    items[i].x += items[i].v*Math.cos(items[i].angle);
+                    if (items[i].x >= canvas.width-radius || items[i].x <= radius) {
+                        items[i].x = items[i].x <= radius ? radius : canvas.width-radius;
+                        items[i].angle = Math.PI - items[i].angle;
+                    }
+
+                    items[i].y += items[i].v*Math.sin(items[i].angle);
+                    if (items[i].y >= canvas.height-radius || items[i].y <= radius) {
+                        items[i].y = items[i].y <= radius ? radius : canvas.height-radius;
+                        items[i].angle = (-1) * items[i].angle;
+                    }
+
+                }
+            }
+
+            function updateArrow() {
+                dx = mouse.x-arrow.x;
+                dy = mouse.y-arrow.y;
+                distance = Math.hypot(dx, dy);//
+                length = arrow.maxLength*pl>distance ? distance/pl : arrow.maxLength;//
+                angle = Math.atan2(dy,dx);//
+                tx = arrow.x + length*Math.cos(angle);
+                ty = arrow.y + length*Math.sin(angle);
+                nangle = Math.atan2(-dy,-dx);//
+                tlength = 20*length/arrow.maxLength;//
+            }
+
+            function renderArrow() {
+                ctx.strokeStyle = "red";
+                ctx.lineWidth = 5;
+                ctx.lineCap = "round"
+
+                ctx.beginPath();
+                //body
+                ctx.moveTo(arrow.x, arrow.y);
+                ctx.lineTo(tx, ty);
+                //head
+                ctx.moveTo(tx, ty);
+                ctx.lineTo(tx + tlength*Math.cos(nangle + Math.PI/6), ty + tlength*Math.sin(nangle + Math.PI/6));
+                ctx.moveTo(tx, ty);
+                ctx.lineTo(tx + tlength*Math.cos(nangle - Math.PI/6), ty + tlength*Math.sin(nangle - Math.PI/6));
+
+                ctx.stroke();
+            }
+
+            window.addEventListener("pointerup",(e) => {
+                if (!mouse.down) return;//防呆
+                
+                mouse.down = false;
+
+                const canvasRect = canvas.getBoundingClientRect();
+
+                mouse.x = e.clientX - canvasRect.left;
+                mouse.y = e.clientY - canvasRect.top;
+
+                updateArrow();
+
+                items.push({
+                    x: arrow.x,
+                    y: arrow.y, 
+                    angle: angle, 
+                    v: 3+7*(length/arrow.maxLength)
+                })
+            })//arrow setting
+
+            function renderBalls() {
+                ctx.fillStyle = "red";
+
+                for (let item of items) {
+                    ctx.beginPath();
+                    ctx.arc(item.x, item.y, radius, 0, 2*Math.PI);
+                    ctx.fill();
+                }
+            }
+
+            function renderText() {
+                ctx.fillStyle = "black";
+
+                ctx.font = "28px Arial";
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+
+                ctx.globalAlpha = 0.5;
+
+                ctx.fillText(
+                    "點擊任意處，托拽出方向",
+                    canvas.width / 2,
+                    canvas.height / 2
+                );
+
+                ctx.globalAlpha = 1;
+            }
+
+            function render() {
+
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+                renderText()
+                if (mouse.down) {
+                    renderArrow();
+                }
+                renderBalls();
+            }
+
+            function main() {
+
+                updateArrow();
+                updateBalls();
+                render();
+
+                requestAnimationFrame(main);
+            }
+
+            main();
+        </script>
+    </body>
+</html>
