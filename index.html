@@ -3,6 +3,7 @@
     <head>
         <title>little game</title>
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <meta charset="UTF-8">
         <style>
             #canvas {
                 border: 2px black solid;
@@ -48,9 +49,19 @@
 
             canvas.addEventListener("pointerdown",(e) => {
                 mouse.down = true;
+
                 arrow.x = e.offsetX;
                 arrow.y = e.offsetY;
-            })//arrow setting
+
+                mouse.x = arrow.x;
+                mouse.y = arrow.y;
+
+                canvas.setPointerCapture(e.pointerId);
+            });//arrow setting
+
+            canvas.addEventListener("pointercancel", () => {
+                mouse.down = false;
+            });
             
             //ball setting
             const radius = 5;
@@ -151,7 +162,9 @@
             function renderText() {
                 ctx.fillStyle = "black";
 
-                ctx.font = "28px Arial";
+                const fontSize = Math.min(28, canvas.width * 0.075);
+                ctx.font = `${fontSize}px Arial`;
+
                 ctx.textAlign = "center";
                 ctx.textBaseline = "middle";
 
