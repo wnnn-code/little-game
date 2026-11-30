@@ -9,8 +9,8 @@
                 border: 2px black solid;
                 touch-action: none;
 
-                width: 95%;
-                height: 95%;
+                /* width: 95%;
+                height: 95%; */
             }
 
             body {
@@ -46,15 +46,15 @@
             window.addEventListener("pointermove",(e) => {
                 const canvasRect = canvas.getBoundingClientRect();
 
-                mouse.x = e.clientX - canvasRect.left;
+                mouse.x = e.clientX - canvasRect.left ;
                 mouse.y = e.clientY - canvasRect.top;
             });//arrow setting
 
             canvas.addEventListener("pointerdown",(e) => {
                 mouse.down = true;
 
-                arrow.x = e.offsetX;
-                arrow.y = e.offsetY;
+                arrow.x = e.offsetX ;
+                arrow.y = e.offsetY ;
 
                 mouse.x = arrow.x;
                 mouse.y = arrow.y;
