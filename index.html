@@ -9,8 +9,8 @@
                 border: 2px black solid;
                 touch-action: none;
 
-                width: 95%;
-                height: 95%; 
+                display: block;
+                flex-shrink: 0;
             }
 
             body {
@@ -33,8 +33,8 @@
             const ctx = canvas.getContext("2d");
             
             function resize() {
-                canvas.width = window.innerWidth-24;
-                canvas.height = window.innerHeight-24;
+                canvas.width = document.body.clientWidth - 24;
+                canvas.height = document.body.clientHeight - 24;
             }
 
             window.addEventListener("resize",resize)
